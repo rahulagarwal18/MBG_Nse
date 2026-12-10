@@ -9,7 +9,7 @@ Fully automated paper-trading desk for the NIFTY 500 with an **MCP server** for 
 - Scans all NIFTY 500 stocks every 30 minutes from 09:40 IST and **recommends** gap-up trades with entry, stop, target and maximum loss already calculated.
 - **Fully automatic paper trading:** scan survivors are bought and sold by the desk itself in the simulated account (never a real broker). A **Pause** switch on the dashboard (PIN) stops new buys; exits keep running.
 - **Daily P&L:** a per-session table and chart on the dashboard, and `GET /api/daily` (JSON, CORS) for other dashboards.
-- Exits are automatic: stop-loss, breakeven, trailing stop, 3R target, square-off by 15:20 IST.
+- Exits are automatic: stop-loss, breakeven, 2R target (max 3 positions), square-off by 15:20 IST.
 - Every P&L figure is **net of Indian charges** (brokerage, STT, exchange and SEBI fees, stamp duty, GST).
 - **Multi-source prices:** NSE official data first, cross-checked against a second feed (≈99% agreement, see the `data_quality` tool).
 - **Stock report** tab: search any of ~5,000 NSE stocks (incl. SME) → last 30 days, 5-day projection with likely ranges, measured past accuracy, AI plain-language summary.

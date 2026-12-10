@@ -3,7 +3,7 @@
 MBG_Nse is the India desk of MultiBank Automated Trading. It is a gap-up momentum paper-trading desk for the NIFTY 500 and includes an MCP server.
 
 - **Account:** a simulated $10,000 account, held in INR at the live USD/INR rate.
-- **Approval:** a human must approve every new trade.
+- **Execution:** fully automatic paper trading (since 10 Dec 2026). The desk buys and sells by itself in the simulated account; a PIN-protected pause switch stops new buys. It never connects to a real broker.
 - **Sister repo:** **MBG** (the US / S&P 500 desk). The two repos share most of their code, so a bug fixed in one usually needs the same fix in the other.
 
 **Live sites:**
@@ -27,11 +27,11 @@ MBG_Nse is the India desk of MultiBank Automated Trading. It is a gap-up momentu
 ## Key files
 | File | What it does |
 |---|---|
-| `lib/engine.js` | `CONFIG` (riskPct 1, maxPositions 5, minGapPct 2, minOpenGapPct 1, maxGapPct 6, pullbackPct 1, minPrice 50, flattenLastMin 10). Entries are "buy the dip": a gapper is only proposed once it is ≥ 1% below the day's high, and gaps over 6% are skipped (replay: −6.85% vs −9.46% for the old chase-the-high rules, 23 Nov 2026; still a loss). The `scan_gappers` MCP tool stays a plain gap scan without these two rules. `tick()` turns scan results into proposals in `state.pending`. `decide()` approves or rejects a proposal and re-checks the live price. Exits are automatic, with square-off by 15:20 IST. |
+| `lib/engine.js` | `CONFIG` (riskPct 1, maxPositions 5, minGapPct 2, minOpenGapPct 1, maxGapPct 6, pullbackPct 1, minPrice 50, flattenLastMin 10). Entries are "buy the dip": a gapper is only proposed once it is ≥ 1% below the day's high, and gaps over 6% are skipped (replay: −6.85% vs −9.46% for the old chase-the-high rules, 23 Nov 2026; still a loss). The `scan_gappers` MCP tool stays a plain gap scan without these two rules. `CONFIG.approval` is `false`, so `tick()` paper-buys scan survivors directly (unless `state.paused`); setting it to `true` restores the old propose → `decide()` flow. `setPaused()` flips the pause flag; `dailyPnl()` groups closed trades by IST date. State version 3: older state is discarded on first load (the 10 Dec 2026 reset). Exits are automatic, with square-off by 15:20 IST. |
 | `lib/universe.js` | The NIFTY 500 symbols, plus an `INFO` map of symbol → [company, industry] |
 | `lib/analyze.js` | Stock report: 30-day metrics, a 5-day projection and a walk-forward accuracy check |
 | `lib/backtest.js` | Strategy replay, net of charges |
-| `api/tick.js` / `api/approve.js` / `api/heartbeat.js` | Desk cycle / approvals (PIN + name) / self-heal |
+| `api/tick.js` / `api/control.js` / `api/daily.js` / `api/heartbeat.js` | Desk cycle / pause-resume (PIN) / daily P&L JSON with CORS (read by the projects hub) / self-heal. `api/approve.js` is only used if approval is switched back on |
 | `api/search.js` | Symbol search. Tries the local `INFO` map, then NSE `search_symbols`, then Yahoo, each with a short timeout |
 | `.github/workflows/desk.yml` | Scheduler: calls `/api/tick` every 15 minutes, 03:00–10:59 UTC Mon–Fri. The NSE session is 09:15–15:30 IST (03:45–10:00 UTC). |
 
@@ -51,7 +51,7 @@ Set these in Vercel, never in code:
 - **Optional:** `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
 ## Rules: keep these when fixing things
-1. **Human approval must stay.** The desk only proposes entries and must never execute them automatically. Exits stay automatic.
+1. **Paper only, with a pause switch.** Entries and exits are automatic, but only in the simulated account: never wire the desk to a real broker or real money. Keep the PIN-protected pause switch working (pausing stops new buys; exits keep running).
 2. **Never commit secrets, keys or the PIN.** Before pushing, run `git grep -nE "gsk_|sk-ant|vercel_blob_rw"`.
 3. **Keep results honest.**
    - The replay loses money net of charges.
@@ -69,4 +69,4 @@ Set these in Vercel, never in code:
   - Fix: an external pinger, such as cron-job.org calling `/api/tick` with `x-desk-key`, or Vercel Pro crons.
 - **Fragile data sources.** NSE MCP and Yahoo can be slow or unavailable. Every call needs a timeout and a fallback, and quotes must not block the dashboard.
 - **Stale cache after cold starts.** The `/api/analyze` cache lives in memory per instance, so a cold start refetches everything.
-- **Possible write race.** State is a single JSON blob where the last write wins. A tick and an approval running at the same time can still race. A version check with retry would harden this.
+- **Possible write race.** State is a single JSON blob where the last write wins. A tick and a pause/resume running at the same time can still race. A version check with retry would harden this.

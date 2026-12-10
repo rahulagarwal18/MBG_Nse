@@ -208,6 +208,17 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display
 .dec b{color:var(--ink)} .dec time{margin-left:auto;font:500 11px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap}
 dialog#pinDlg{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--paper);color:var(--ink);width:min(360px,calc(100vw - 32px));box-shadow:var(--shadow)}
 dialog#pinDlg::backdrop{background:rgba(5,13,34,.55)}
+.auto{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.auto-h{display:flex;gap:10px;align-items:center;font-size:16px}
+.auto-dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite;flex:none}
+.auto.off .auto-dot{background:var(--amber);animation:none}
+.auto-s{font-size:13px;line-height:1.55;color:var(--ink2);margin:8px 0 12px}
+.auto-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.auto-k div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.auto-k span{display:block;font:500 10px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.auto-k b{font-size:17px;font-weight:800}
+.dtip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;min-width:150px;z-index:5}
+.dbar{cursor:default}
 dialog#pinDlg input[type=text]{width:100%;font:600 16px "Inter Tight",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:14px 0 0}
 dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",monospace;letter-spacing:.3em;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
 @media (max-width:1000px){.duo{grid-template-columns:1fr}}
@@ -253,7 +264,7 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
   <header class="top">
     <div class="brand">
       <div class="mark"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M5 23l7-8 5 4 10-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div><b>MultiBank Automated Trading <i style="font-style:normal;letter-spacing:.08em;font-size:12px;color:var(--accent);font-weight:800;vertical-align:middle">NSE</i></b><span>India Equities · Human-approved</span></div>
+      <div><b>MultiBank Automated Trading <i style="font-style:normal;letter-spacing:.08em;font-size:12px;color:var(--accent);font-weight:800;vertical-align:middle">NSE</i></b><span>India Equities · Fully automated</span></div>
     </div>
     <div class="status">
       <span class="pill"><span class="dot" id="mDot"></span><span id="mText">Connecting…</span></span>
@@ -269,8 +280,8 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
       <div class="num">₹ NSE</div>
     </div>
     <div>
-      <h1>It finds the trades. You approve them.</h1>
-      <p style="margin-top:10px">Scans all NIFTY 500 stocks every 30 minutes from 09:40 IST and proposes the strongest gap-up trades with stop, target and risk already worked out. Nothing is bought until a human approves it. Stops, targets and the 15:20 square-off run automatically, and every result is net of Indian charges.</p>
+      <h1>It finds the trades and places them itself.</h1>
+      <p style="margin-top:10px">Scans all NIFTY 500 stocks every 30 minutes from 09:40 IST and buys the strongest gap-up setups automatically, with stop, target and risk worked out first. Stops, targets and the 15:20 square-off are automatic too, every result is net of Indian charges, and a PIN-protected pause switch stops new buys at any time. Paper trading only: no real broker, no real money.</p>
     </div>
   </section>
 
@@ -296,21 +307,20 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
             <div><div class="l">Booked profit / loss</div><b id="dReal">—</b></div>
             <div><div class="l">Open trades now</div><b id="dOpen">—</b></div>
             <div><div class="l">Closed trades · win rate</div><b id="dTr">—</b></div>
-            <div><div class="l">Approved / rejected</div><b id="dAppr">—</b></div>
+            <div><div class="l">Auto-trading</div><b id="dAppr">—</b></div>
           </div>
           <div class="demo-note" id="dNote"></div>
         </div>
       </div>
       <div class="card">
-        <div class="hd"><h3>✋ Recommended trades · waiting for your approval</h3><span class="tag" id="apprCount">0</span></div>
+        <div class="hd"><h3>🤖 Auto-trading</h3><span class="tag" id="apprCount">—</span></div>
         <div class="bd" id="apprBody"><div class="empty">Loading…</div></div>
-        <div class="bd" style="border-top:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:6px">Recent decisions</div><div id="decBody"><div style="color:var(--mute);font-size:13px">No decisions yet.</div></div></div>
+        <div class="bd" style="border-top:1px solid var(--line)"><div class="eyebrow" style="margin-bottom:6px">Latest automatic buys &amp; sells</div><div id="decBody"><div style="color:var(--mute);font-size:13px">No trades yet.</div></div></div>
       </div>
     </div>
     <dialog id="pinDlg"><form method="dialog" id="pinForm">
-      <h3 style="margin:0;font-size:18px">Who is approving?</h3>
-      <div style="color:var(--mute);font-size:13px;margin-top:4px">Your name is kept in the private audit log and is never shown on the site. Only people with the approver PIN can approve or reject trades.</div>
-      <input type="text" id="nameIn" placeholder="Your name" maxlength="40" autocomplete="name" required>
+      <h3 style="margin:0;font-size:18px" id="pinTitle">Enter the desk PIN</h3>
+      <div style="color:var(--mute);font-size:13px;margin-top:4px">Only people with the desk PIN can pause or resume automatic buying. Exits always keep running.</div>
       <input type="password" id="pinIn" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" required>
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)"><input type="checkbox" id="pinRem" checked> Remember on this device</label>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn no" value="cancel" formnovalidate>Cancel</button><button class="btn ok" value="ok" id="pinOk" style="background:var(--accent)">Continue</button></div>
@@ -328,7 +338,7 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
       <div class="step" data-s="1"><div class="n">1</div><b>Scan the market</b><small>NIFTY 500 · 501 symbols</small></div>
       <div class="step" data-s="2"><div class="n">2</div><b>Pull live quotes</b><small>batched, every tick</small></div>
       <div class="step" data-s="3"><div class="n">3</div><b>Filter gappers</b><small>+2% and holding</small></div>
-      <div class="step" data-s="4"><div class="n">4</div><b>You approve</b><small>then it executes</small></div>
+      <div class="step" data-s="4"><div class="n">4</div><b>Auto-buy</b><small>paper fill, no clicks</small></div>
       <div class="step" data-s="5"><div class="n">5</div><b>Repeat</b><small id="nextScan">every 30 min</small></div>
     </div>
 
@@ -337,6 +347,14 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
         <div class="card">
           <div class="hd"><h3>Equity curve</h3><span class="eyebrow" id="eqRange"></span></div>
           <div class="bd" style="position:relative" id="eqWrap"><div class="chart-empty skel" style="color:transparent">loading</div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h3>Daily profit &amp; loss</h3><span class="eyebrow" id="dayMeta">net of charges · auto trades</span></div>
+          <div class="bd" style="position:relative" id="dayChart"></div>
+          <div class="tscroll"><table>
+            <thead><tr><th>Day</th><th>Trades</th><th>Wins</th><th>Gross</th><th>Charges</th><th>Net P&amp;L</th><th>Day %</th><th>End equity</th></tr></thead>
+            <tbody id="dayBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+          </table></div>
         </div>
         <div class="card">
           <div class="hd"><h3>Open positions</h3><span class="eyebrow" id="posNote">live marks</span></div>
@@ -410,7 +428,7 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
   <section id="tab-rules" class="hidden">
     <div class="rules" id="rulesGrid"></div>
     <div class="note">
-      <b>Human approval.</b> Every new trade is proposed first and only executed after a person approves it with the approver PIN. The live price is re-checked at the moment of approval; if it has run more than 1% away or hit the stop, the trade is not placed. A proposal nobody decides on expires at the next scan. Stops, targets and the closing exit stay automatic because they protect capital.<br><br>
+      <b>Fully automated, paper only.</b> When a scan finds a stock that passes every rule, the desk buys it by itself at the live price (plus slippage) in the simulated account: no human click, no real broker, no real money. A PIN-protected <b>Pause</b> switch on the Live tab stops new buys; while paused, open trades are still managed and squared off. Every day’s result is listed in the Daily P&amp;L table, net of charges.<br><br>
       <b>How a day runs.</b> At 09:40 IST the desk pulls live quotes for all NIFTY 500 stocks and keeps only the ones that opened at least 1% above the previous close, are up 2% or more, and are still holding above the open. The strongest names are bought (intraday) with a stop under the day’s low (2–5% away), sized so a stop-out costs 1% of capital, with no position above 20% of capital. At +1R the stop moves to breakeven; past +2R it trails 1R behind price; at +3R the target books profit. The scan repeats every 30 minutes, no new entries after 14:30, and everything is squared off by 15:20 IST, before the broker’s auto square-off. Every P&amp;L figure is net of brokerage, STT, exchange and SEBI fees, stamp duty and GST.
     </div>
   </section>
@@ -730,7 +748,8 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
     }
 
     renderDemo(state, clock, config);
-    renderApprovals(state, clock, config);
+    renderAuto(state, clock, config);
+    renderDaily(state, clock);
 
     // rules
     $('#rulesGrid').innerHTML = [
@@ -740,7 +759,7 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
       ...(config.pullbackPct ? [['Entry', 'Buy the dip', `only once ≥ ${config.pullbackPct}% below the day’s high`]] : []),
       ['Risk / trade', `${config.riskPct}%`, `of capital · max ${config.maxPositionPct}% per stock`],
       ['Stop', `${config.stopMinPct}–${config.stopMaxPct}%`, 'under the day’s low'],
-      ['Approval', 'Human', 'every buy needs a click · exits automatic'],
+      ['Execution', state.paused ? 'Paused' : 'Automatic', state.paused ? 'no new buys · exits still run' : 'paper buys & sells, no clicks'],
       ['Target', `+${config.targetR}R`, `max ${config.maxPositions} open positions`],
       ['Square-off', '15:20 IST', 'intraday, flat every day'],
     ].map(([l, v, s]) => `<div class="rule"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
@@ -811,66 +830,103 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
     $('#dReal').innerHTML = `<span class="${real > 0 ? 'demo-up' : real < 0 ? 'demo-dn' : ''}">${sdol(real)}</span>`;
     $('#dOpen').textContent = state.positions.length ? `${state.positions.length} · ${sdol(unreal / fx)}` : 'none';
     $('#dTr').textContent = state.trades.length ? `${state.trades.length} · ${fmt(wins / state.trades.length * 100, 0)}%` : '0';
-    $('#dAppr').textContent = `${dc.approved || 0} / ${dc.rejected || 0}${dc.expired ? ` · ${dc.expired} expired` : ''}`;
+    $('#dAppr').innerHTML = state.paused ? '⏸ Paused' : '<span class="demo-up">● On</span>';
     let note = fx !== 1 ? `Held in rupees: ${usd(eq, 0)} at ₹${fmt(fx)} per $. ` : '';
     if (report && report.totalPct != null) note += `The same rules replayed over the last ${report.sessions} sessions would have turned $10,000 into ${dol(10000 * (1 + report.totalPct / 100), 0)} (${report.totalPct >= 0 ? '+' : ''}${fmt(report.totalPct)}%).`;
-    $('#dNote').textContent = note || 'Profit and loss update live from every approved trade.';
+    $('#dNote').textContent = note || 'Profit and loss update live from every automatic trade.';
   }
-  function renderApprovals(state, clock, config) {
-    const pend = state.pending || [];
-    $('#apprCount').textContent = pend.length ? `${pend.length} waiting` : '0 waiting';
-    $('#apprCount').className = 'tag' + (pend.length ? ' rp' : '');
-    const now = Date.now() / 1000;
+  function renderAuto(state, clock, config) {
+    const now = Date.now() / 1000, paused = !!state.paused;
+    $('#apprCount').textContent = paused ? 'paused' : 'running';
+    $('#apprCount').className = 'tag ' + (paused ? 'rp' : 'g');
     const fl = flash && Date.now() - flash.at < 20000 ? `<div class="flash ${flash.ok ? 'ok' : 'err'}">${esc(flash.text)}</div>` : '';
-    if (!pend.length) {
-      let when = '';
-      if (clock?.isOpen) {
-        const mins = clock.minutesSinceOpen ?? (now - clock.openTs) / 60;
-        const slot = Math.floor((mins - config.firstScanMin) / config.scanEveryMin);
-        const next = clock.openTs + (config.firstScanMin + config.scanEveryMin * (slot + 1)) * 60;
-        when = next < clock.closeTs - 3600 ? ` Next scan around ${etFmt.format(next * 1000)}.` : ' No new trades in the last hour of the session.';
-      } else when = ' The market is closed; proposals start at the first scan of the next session.';
-      $('#apprBody').innerHTML = fl + `<div class="empty" style="padding:18px 6px">Nothing waiting right now. When the scan finds a good setup it appears here with <b>Approve</b> and <b>Reject</b> buttons.${when}</div>`;
-    } else {
-      $('#apprBody').innerHTML = fl + pend.map(p => {
-        const left = Math.max(0, p.expiresAt - now);
-        return `<div class="appr">
-          <div class="appr-h"><b>${esc(p.sym)}</b><span class="tag g">+${fmt(p.gap)}% today</span><span class="appr-exp">⏱ ${left > 60 ? Math.floor(left / 60) + ' min left' : 'expiring'}</span></div>
-          <div class="appr-g">Buy ${(p.qty ?? p.shares)} @ ~${usd(p.entry)} · Stop ${usd(p.stop)} · Target ${usd(p.target)}<br>Money used ${usd(p.value, 0)} · Max loss if stopped ${usd(p.risk, 0)}${(state.fx || 1) !== 1 ? ` (${dol(p.risk / state.fx, 0)})` : ''}</div>
-          ${p.reasons?.length ? `<div class="why"><div class="why-h">Why the system recommends this</div><ul>${p.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="why-risk">⚠️ Things to know: gap-up trades can reverse quickly${report ? `. In the replay of the last ${report.sessions} sessions these rules won ${fmt(report.winRate, 0)}% of trades and ${report.totalPct >= 0 ? 'made' : 'lost'} ${fmt(Math.abs(report.totalPct))}% overall` : ''}. Approve only if you accept the maximum loss above.</div></div>` : ''}
-          <div class="appr-b"><button class="btn ok" data-id="${esc(p.id)}" data-act="approve">✓ Approve &amp; buy</button><button class="btn no" data-id="${esc(p.id)}" data-act="reject">✕ Reject</button></div>
-        </div>`;
-      }).join('');
-    }
-    const dec = (state.decisions || []).slice(0, 6);
-    $('#decBody').innerHTML = dec.length ? dec.map(d => {
-      const ic = d.status === 'approved' ? '✅' : d.status === 'rejected' ? '⛔' : '⌛';
-      const who = d.by ? ` by ${esc(d.by)}` : '';
-      const txt = d.status === 'approved' ? `approved${who} · bought ${d.qty ?? d.shares} @ ${usd(d.fill)}` : d.status === 'rejected' ? `rejected${who}` : `expired · ${esc(d.note || '')}`;
-      return `<div class="dec">${ic} <span><b>${esc(d.sym)}</b> ${txt}</span><time>${etFmt.format(d.decidedAt * 1000)}</time></div>`;
-    }).join('') : '<div style="color:var(--mute);font-size:13px">No decisions yet.</div>';
+    let when = '';
+    if (clock?.isOpen) {
+      const mins = clock.minutesSinceOpen ?? (now - clock.openTs) / 60;
+      const slot = Math.floor((mins - config.firstScanMin) / config.scanEveryMin);
+      const next = clock.openTs + (config.firstScanMin + config.scanEveryMin * (slot + 1)) * 60;
+      when = next < clock.closeTs - 3600 ? `Next scan around ${etFmt.format(next * 1000)} IST.` : 'No new buys in the last hour; open trades are squared off by 15:20 IST.';
+    } else when = 'The market is closed. The first scan of the next session is at 09:40 IST.';
+    const today = clock?.sessionDate;
+    const buysToday = state.trades.filter(t => t.date === today).length + state.positions.length;
+    $('#apprBody').innerHTML = fl + `<div class="auto ${paused ? 'off' : 'on'}">
+        <div class="auto-h"><span class="auto-dot"></span><b>${paused ? 'Paused · no new buys' : 'Buying and selling automatically'}</b></div>
+        <div class="auto-s">${paused ? 'Open trades are still managed: stops, targets and the 15:20 square-off keep running.' : `Every stock that passes the scan rules is bought in the paper account with no click needed, up to ${config.maxPositions} at a time, risking ${config.riskPct}% per trade.`} ${when}</div>
+        <div class="auto-k"><div><span>Buys today</span><b>${buysToday}</b></div><div><span>Open now</span><b>${state.positions.length}/${config.maxPositions}</b></div><div><span>Mode</span><b>Paper</b></div></div>
+        <div class="appr-b"><button class="btn ${paused ? 'ok' : 'no'}" data-act="${paused ? 'resume' : 'pause'}">${paused ? '▶ Resume auto-trading' : '⏸ Pause new buys'}</button></div>
+      </div>`;
+    const ev = state.events.filter(e => e.type === 'entry' || e.type === 'exit').slice(0, 6);
+    $('#decBody').innerHTML = ev.length ? ev.map(e => {
+      const line = String(e.text).split('\n')[0];
+      return `<div class="dec"><span>${esc(line)}</span><time>${etDay.format(e.t * 1000)} ${etFmt.format(e.t * 1000)}</time></div>`;
+    }).join('') : '<div style="color:var(--mute);font-size:13px">No automatic trades yet. The first buy happens at a scan when a stock passes every rule.</div>';
   }
-  const PINKEY = 'approverPin', NAMEKEY = 'approverName';
-  const getPin = () => new Promise(resolve => {
-    let sp = null, sn = '';
-    try { sp = localStorage.getItem(PINKEY); sn = localStorage.getItem(NAMEKEY) || ''; } catch {}
-    if (sp && sn) return resolve({ pin: sp, name: sn });
-    const dlg = $('#pinDlg'); $('#pinIn').value = ''; $('#nameIn').value = sn;
+
+  // Daily P&L: realised net per session (open P&L added to today), bars + table.
+  function renderDaily(state, clock) {
+    const by = new Map();
+    for (const t of [...state.trades].reverse()) {
+      const d = by.get(t.date) || { date: t.date, trades: 0, wins: 0, gross: 0, charges: 0, net: 0 };
+      d.trades++; if (t.pnl > 0) d.wins++; d.gross += t.gross ?? t.pnl; d.charges += t.charges || 0; d.net += t.pnl;
+      by.set(t.date, d);
+    }
+    const today = clock?.sessionDate;
+    let unreal = 0;
+    for (const p of state.positions) { const px = marks[p.sym]?.price ?? p.last ?? p.entry; unreal += (px - p.entry) * (p.qty ?? p.shares); }
+    if (state.positions.length && today) { const d = by.get(today) || { date: today, trades: 0, wins: 0, gross: 0, charges: 0, net: 0 }; d.open = unreal; by.set(today, d); }
+    const days = [...by.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+    let eq = state.startCash;
+    for (const d of days) { d.tot = d.net + (d.open || 0); d.start = eq; eq += d.tot; d.end = eq; }
+    const dd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 6)); };
+    const dayLbl = s => etDay.format(dd(s));
+    if (!days.length) {
+      $('#dayMeta').textContent = 'net of charges · auto trades';
+      $('#dayChart').innerHTML = '<div class="empty" style="padding:22px 6px">No trading days yet on the fresh account. Each session’s result appears here after the first automatic trade.</div>';
+      $('#dayBody').innerHTML = '<tr><td colspan="8" class="empty">No closed trades yet.</td></tr>';
+      return;
+    }
+    const sum = days.reduce((a, d) => a + d.tot, 0), up = days.filter(d => d.tot > 0).length;
+    $('#dayMeta').textContent = `${days.length} day${days.length > 1 ? 's' : ''} · ${up} up · total ${sgnUsd(sum)}`;
+    const show = days.slice(-30), W = 640, H = 180, pl = 54, pr = 8, pt = 10, pb = 24;
+    const mx = Math.max(1, ...show.map(d => Math.abs(d.tot)));
+    const y = v => pt + (H - pt - pb) / 2 - v / mx * ((H - pt - pb) / 2);
+    const bw = Math.min(34, (W - pl - pr) / show.length - 2);
+    const step = (W - pl - pr) / show.length;
+    const ticks = [mx, mx / 2, 0, -mx / 2, -mx];
+    $('#dayChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Daily net profit and loss">
+      ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v === 0 ? '' : 'stroke-dasharray="2 4"'}/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--mute)" font-family="JetBrains Mono">${v === 0 ? '0' : (v > 0 ? '+' : '-') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN')}</text>`).join('')}
+      ${show.map((d, i) => { const x = pl + i * step + (step - bw) / 2, y0 = y(0), y1 = y(d.tot), h = Math.max(1, Math.abs(y1 - y0));
+        return `<g class="dbar" data-i="${i}"><rect x="${pl + i * step}" y="${pt}" width="${step}" height="${H - pt - pb}" fill="transparent"/><rect x="${x}" y="${Math.min(y0, y1)}" width="${bw}" height="${h}" rx="3" fill="${d.tot >= 0 ? 'var(--green)' : 'var(--red)'}"${d.open ? ' opacity=".6"' : ''}/>${show.length <= 12 || i % Math.ceil(show.length / 10) === 0 ? `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--mute)" font-family="JetBrains Mono">${dayLbl(d.date)}</text>` : ''}</g>`; }).join('')}
+    </svg><div class="dtip hidden" id="dayTip"></div>`;
+    const tip = $('#dayTip'), svg = $('#dayChart svg');
+    svg.querySelectorAll('.dbar').forEach(g => {
+      g.onmouseenter = () => { const d = show[+g.dataset.i]; tip.innerHTML = `<b>${dayLbl(d.date)}</b><br>${d.trades} closed · ${d.wins} won<br>Net <b class="${cls(d.tot)}">${sgnUsd(d.tot)}</b>${d.open ? `<br><span style="color:var(--mute)">incl. open ${sgnUsd(d.open)}</span>` : ''}<br>Equity ${usd(d.end, 0)}`; tip.classList.remove('hidden'); };
+      g.onmousemove = e => { const r = $('#dayChart').getBoundingClientRect(); tip.style.left = Math.min(r.width - 170, e.clientX - r.left + 12) + 'px'; tip.style.top = (e.clientY - r.top - 10) + 'px'; };
+      g.onmouseleave = () => tip.classList.add('hidden');
+    });
+    $('#dayBody').innerHTML = [...days].reverse().map(d => `<tr><td><b>${dayLbl(d.date)}</b>${d.date === today ? ' <span class="tag b">today</span>' : ''}</td><td>${d.trades}${d.open ? ` <span style="color:var(--mute)">+${state.positions.length} open</span>` : ''}</td><td>${d.wins}</td><td class="${cls(d.gross)}">${sgnUsd(d.gross)}</td><td style="color:var(--mute)">${usd(d.charges)}</td><td class="${cls(d.tot)}"><b>${sgnUsd(d.tot)}</b></td><td class="${cls(d.tot)}">${d.tot >= 0 ? '+' : ''}${fmt(d.tot / d.start * 100)}%</td><td>${usd(d.end, 0)}</td></tr>`).join('');
+  }
+  const PINKEY = 'deskPin';
+  const getPin = title => new Promise(resolve => {
+    let sp = null;
+    try { sp = localStorage.getItem(PINKEY); } catch {}
+    if (sp) return resolve(sp);
+    const dlg = $('#pinDlg'); $('#pinIn').value = ''; $('#pinTitle').textContent = title;
     dlg.onclose = () => {
-      const pin = $('#pinIn').value.trim(), name = $('#nameIn').value.trim();
-      if (dlg.returnValue !== 'ok' || !pin || !name) return resolve(null);
-      try { localStorage.setItem(NAMEKEY, name); if ($('#pinRem').checked) localStorage.setItem(PINKEY, pin); } catch {}
-      resolve({ pin, name });
+      const pin = $('#pinIn').value.trim();
+      if (dlg.returnValue !== 'ok' || !pin) return resolve(null);
+      try { if ($('#pinRem').checked) localStorage.setItem(PINKEY, pin); } catch {}
+      resolve(pin);
     };
-    dlg.showModal(); setTimeout(() => (sn ? $('#pinIn') : $('#nameIn')).focus(), 50);
+    dlg.showModal(); setTimeout(() => $('#pinIn').focus(), 50);
   });
   $('#apprBody').addEventListener('click', async e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    const cred = await getPin(); if (!cred) return;
-    document.querySelectorAll('#apprBody button').forEach(x => x.disabled = true);
-    b.textContent = b.dataset.act === 'approve' ? 'Checking live price…' : 'Rejecting…';
+    const act = b.dataset.act;
+    const pin = await getPin(act === 'pause' ? 'PIN to pause new buys' : 'PIN to resume auto-trading'); if (!pin) return;
+    b.disabled = true; b.textContent = act === 'pause' ? 'Pausing…' : 'Resuming…';
     try {
-      const r = await fetch('/api/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.id, action: b.dataset.act, pin: cred.pin, by: cred.name }) });
+      const r = await fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: act, pin }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) { try { localStorage.removeItem(PINKEY); } catch {} }
       flash = { ok: !!j.ok, text: j.message || j.error || 'Something went wrong.', at: Date.now() };

@@ -290,7 +290,7 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
     <button class="tab" data-tab="stock">Stock report</button>
     <button class="tab" data-tab="report">Strategy report</button>
     <button class="tab" data-tab="rules">Rules</button>
-    <button class="tab" data-tab="connect">Connect · MCP</button>
+    <button class="tab" data-tab="connect">Connect · AI</button>
   </nav>
 
   <!-- LIVE -->
@@ -436,26 +436,22 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
   <!-- CONNECT -->
   <section id="tab-connect" class="hidden">
     <div class="hero" style="border-top:none;padding-top:0">
-      <div><div class="eyebrow">Model Context Protocol</div><div class="num" style="font-size:72px">MCP</div></div>
+      <div><div class="eyebrow">Assistant connector</div><div class="num" style="font-size:72px">API</div></div>
       <div><h1 style="font-size:36px">Plug MultiBank Automated Trading into any AI assistant.</h1>
-        <p style="margin-top:8px">One endpoint gives any MCP-compatible assistant or agent live NSE data, the NIFTY 500 scanner, sector breadth, price history, Indian charges and position sizing, plus this desk’s live state and strategy report.</p></div>
+        <p style="margin-top:8px">One endpoint gives any compatible AI assistant or agent live NSE data, the NIFTY 500 scanner, sector breadth, price history, Indian charges and position sizing, plus this desk’s live state and strategy report.</p></div>
     </div>
     <div class="grid2">
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
         <div class="card">
           <div class="hd"><h3>Endpoint</h3><span class="tag g">Streamable HTTP · no auth · read-only</span></div>
           <div class="bd">
-            <div class="code" id="mcpUrl"></div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tab" id="copyUrl">Copy URL</button><button class="tab" id="copyCfg">Copy client config</button></div>
+            <div class="code" id="epUrl"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="tab" id="copyUrl">Copy URL</button></div>
           </div>
         </div>
         <div class="card">
-          <div class="hd"><h3>Client config</h3><span class="eyebrow">add to your MCP client</span></div>
-          <div class="bd"><pre class="code" id="mcpCfg"></pre></div>
-        </div>
-        <div class="card">
           <div class="hd"><h3>Try it from a terminal</h3></div>
-          <div class="bd"><pre class="code" id="mcpCurl"></pre></div>
+          <div class="bd"><pre class="code" id="epCurl"></pre></div>
         </div>
       </div>
       <div class="card" style="align-self:start">
@@ -767,17 +763,14 @@ dialog#pinDlg input[type=password]{width:100%;font:600 22px "JetBrains Mono",mon
     $('#updated').textContent = 'updated ' + etFmt.format(Date.now()) + ' IST';
   }
 
-  // ---- Connect · MCP
-  const MCP = location.origin + '/api/mcp';
-  const rpc = async (method, params) => (await fetch(MCP, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+  // ---- Connect · AI assistants
+  const EP = location.origin + '/api/connect';
+  const rpc = async (method, params) => (await fetch(EP, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
     body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params }) })).json();
-  const cfgText = JSON.stringify({ mcpServers: { 'multibank-nse': { type: 'http', url: MCP } } }, null, 2);
-  $('#mcpUrl').textContent = MCP;
-  $('#mcpCfg').textContent = cfgText;
-  $('#mcpCurl').textContent = `curl -s ${MCP} \\\n  -H "Content-Type: application/json" \\\n  -H "Accept: application/json, text/event-stream" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"market_status","arguments":{}}}'`;
+  $('#epUrl').textContent = EP;
+  $('#epCurl').textContent = `curl -s ${EP} \\\n  -H "Content-Type: application/json" \\\n  -H "Accept: application/json, text/event-stream" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"market_status","arguments":{}}}'`;
   const copy = (txt, btn) => { try { navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = o, 1400); } catch {} };
-  $('#copyUrl').onclick = e => copy(MCP, e.target);
-  $('#copyCfg').onclick = e => copy(cfgText, e.target);
+  $('#copyUrl').onclick = e => copy(EP, e.target);
   const SAMPLE = {
     market_status: {}, get_quotes: { symbols: ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY'] }, scan_gappers: { limit: 10 }, top_movers: { direction: 'gainers', limit: 8 },
     sector_performance: {}, get_history: { symbol: '^NSEI', range: '1mo', interval: '1d' }, search_symbol: { query: 'tata' },

@@ -26,6 +26,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/connect",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/api/daily",
       "destination": "/api/state?view=daily"
     },

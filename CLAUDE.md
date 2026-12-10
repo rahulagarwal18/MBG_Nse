@@ -31,7 +31,7 @@ MBG_Nse is the India desk of MultiBank Automated Trading. It is a gap-up momentu
 | `lib/universe.js` | The NIFTY 500 symbols, plus an `INFO` map of symbol → [company, industry] |
 | `lib/analyze.js` | Stock report: 30-day metrics, a 5-day projection and a walk-forward accuracy check |
 | `lib/backtest.js` | Strategy replay, net of charges |
-| `api/tick.js` / `api/control.js` / `api/daily.js` / `api/heartbeat.js` | Desk cycle / pause-resume (PIN) / daily P&L JSON with CORS (read by the projects hub) / self-heal. `api/approve.js` is only used if approval is switched back on |
+| `api/tick.js` / `/api/control` (served by `api/state.js` → `lib/control-api.js`) / `/api/daily` (served by `api/state.js` → `lib/daily-api.js`) / `api/heartbeat.js` | Desk cycle / pause-resume (PIN) / daily P&L JSON with CORS (read by the projects hub) / self-heal. `api/approve.js` is only used if approval is switched back on |
 | `api/search.js` | Symbol search. Tries the local `INFO` map, then NSE `search_symbols`, then Yahoo, each with a short timeout |
 | `.github/workflows/desk.yml` | Scheduler: calls `/api/tick` every 15 minutes, 03:00–10:59 UTC Mon–Fri. The NSE session is 09:15–15:30 IST (03:45–10:00 UTC). |
 
@@ -70,3 +70,4 @@ Set these in Vercel, never in code:
 - **Fragile data sources.** NSE MCP and Yahoo can be slow or unavailable. Every call needs a timeout and a fallback, and quotes must not block the dashboard.
 - **Stale cache after cold starts.** The `/api/analyze` cache lives in memory per instance, so a cold start refetches everything.
 - **Possible write race.** State is a single JSON blob where the last write wins. A tick and a pause/resume running at the same time can still race. A version check with retry would harden this.
+7. **Function limit.** The Hobby plan allows at most 12 serverless functions per deployment. Add new endpoints as rewrites onto an existing function (see `vercel.json`), not as new files in `api/`.

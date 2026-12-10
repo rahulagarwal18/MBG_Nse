@@ -27,7 +27,7 @@ Fully automated paper-trading desk for the NIFTY 500 with an **MCP server** for 
 | `lib/engine.js` | Trading rules, automatic entries, pause switch, exits, daily P&L |
 | `lib/analyze.js` | 30-day metrics, 5-day projection, accuracy check |
 | `lib/ai.js`, `lib/ai-groq.js`, `lib/ai-claude.js` | AI analyst (uses whichever key is configured) |
-| `api/tick.js`, `api/control.js`, `api/daily.js`, `api/heartbeat.js` | Desk cycle, pause/resume, daily P&L, self-healing |
+| `api/tick.js`, `/api/control` (served by `api/state.js` → `lib/control-api.js`), `/api/daily` (served by `api/state.js` → `lib/daily-api.js`), `api/heartbeat.js` | Desk cycle, pause/resume, daily P&L, self-healing |
 | `api/analyze.js`, `api/search.js` | Stock report and search |
 | `.github/workflows/desk.yml` | Scheduler (every 15 min in market hours) |
 

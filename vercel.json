@@ -23,5 +23,15 @@
       "path": "/api/tick?at=squareoff",
       "schedule": "50 9 * * 1-5"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/daily",
+      "destination": "/api/state?view=daily"
+    },
+    {
+      "source": "/api/control",
+      "destination": "/api/state?view=control"
+    }
   ]
 }
